@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PureLayer — 3D Printed Hydroponic Systems & Plant Care</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --forest:#1d3a28;--forest-lt:#2a5038;--forest-pale:rgba(29,58,40,0.08);
+  --sage:#5a8a5c;--sage-lt:#7aaa7c;--sage-pale:rgba(90,138,92,0.1);
+  --mint:#e8f4ea;--mint-dk:#d4ead6;--mint-md:#c0e0c2;
+  --terra:#c47a4a;--terra-pale:rgba(196,122,74,0.1);
+  --white:#f8faf6;--white-pure:#ffffff;--charcoal:#2a3028;
+  --text:#1e2e1e;--mid:#5a6858;--light:#8a9888;
+  --border:rgba(29,58,40,0.1);--border-md:rgba(29,58,40,0.16);
+  --shadow:0 8px 48px rgba(29,58,40,0.1);--shadow-sm:0 2px 16px rgba(29,58,40,0.07);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--white);color:var(--text);overflow-x:hidden;}
+
+/* organic leaf texture */
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 60% 60% at 90% 5%,rgba(90,138,92,0.06) 0%,transparent 60%),
+  radial-gradient(ellipse 40% 40% at 5% 90%,rgba(29,58,40,0.05) 0%,transparent 60%);}
+
+/* ANNOUNCE */
+.announce{background:var(--forest);padding:10px 20px;text-align:center;position:relative;z-index:10;}
+.announce-inner{display:inline-flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:center;}
+.ai-text{font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:500;color:rgba(232,244,234,0.8);}
+.ai-text strong{color:#a8d4aa;}
+.ai-sep{color:rgba(255,255,255,0.2);}
+.ai-link{color:#a8d4aa;text-decoration:none;font-weight:700;font-size:12.5px;}
+.ai-link:hover{color:var(--white);}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(248,250,246,0.97);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 60px;height:72px;box-shadow:0 2px 20px rgba(29,58,40,0.05);}
+.nav-logo-wrap{display:flex;align-items:center;gap:10px;}
+/* leaf SVG logo */
+.nav-leaf{width:28px;height:28px;flex-shrink:0;}
+.nav-logo-text{display:flex;flex-direction:column;line-height:1;}
+.nav-logo-main{font-family:'Instrument Serif',serif;font-size:20px;font-weight:400;color:var(--forest);}
+.nav-logo-sub{font-family:'DM Sans',sans-serif;font-size:9px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--sage);margin-top:2px;}
+.nav-links{display:flex;list-style:none;}
+.nav-links a{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;
+  color:var(--mid);text-decoration:none;padding:0 16px;transition:color 0.2s;}
+.nav-links a:hover{color:var(--forest);}
+.nav-right{display:flex;align-items:center;gap:10px;}
+.nav-social{display:flex;align-items:center;gap:8px;}
+.nav-social a{width:30px;height:30px;border-radius:50%;background:var(--forest-pale);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:12px;
+  text-decoration:none;color:var(--forest);transition:all 0.2s;}
+.nav-social a:hover{background:var(--forest);color:var(--white);}
+.nav-cta{background:var(--forest);color:var(--white);border:none;border-radius:8px;
+  padding:10px 22px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;
+  cursor:pointer;transition:all 0.2s;}
+.nav-cta:hover{background:var(--forest-lt);transform:translateY(-1px);box-shadow:0 4px 16px rgba(29,58,40,0.25);}
+.hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:22px;height:1.5px;background:var(--forest);border-radius:1px;}
+
+/* HERO */
+.hero{position:relative;overflow:hidden;min-height:92vh;display:grid;grid-template-columns:1fr 1.15fr;align-items:center;}
+.hero-bg{position:absolute;inset:0;background:linear-gradient(135deg,var(--white) 0%,var(--mint) 60%,#dcf0de 100%);}
+/* organic grid dots */
+.hero-dots{position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(29,58,40,0.12) 1px,transparent 1px);
+  background-size:32px 32px;opacity:0.35;
+  -webkit-mask-image:radial-gradient(ellipse 70% 100% at 100% 50%,black 30%,transparent 100%);
+  mask-image:radial-gradient(ellipse 70% 100% at 100% 50%,black 30%,transparent 100%);}
+.hero-left{position:relative;z-index:1;padding:88px 60px;}
+.hero-eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:24px;}
+.he-line{width:28px;height:2px;background:var(--sage);border-radius:1px;}
+.he-text{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:3px;text-transform:uppercase;color:var(--sage);}
+.hero-h1{font-family:'Instrument Serif',serif;font-size:clamp(42px,5vw,72px);
+  font-weight:400;line-height:1.1;color:var(--forest);margin-bottom:16px;letter-spacing:-0.3px;}
+.hero-h1 em{font-style:italic;color:var(--sage-lt);}
+.hero-h1 .block{display:block;}
+.hero-sub{font-family:'DM Sans',sans-serif;font-size:16px;font-weight:300;
+  line-height:1.9;color:var(--mid);max-width:440px;margin-bottom:32px;}
+/* tech spec pills */
+.hero-specs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:32px;}
+.hs-pill{background:var(--forest-pale);border:1.5px solid var(--border-md);border-radius:20px;
+  padding:7px 15px;font-size:12px;font-weight:600;color:var(--forest);
+  display:flex;align-items:center;gap:6px;}
+.hs-pill span{font-size:14px;}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:44px;}
+.btn-forest{background:var(--forest);color:var(--white);border:none;border-radius:8px;
+  padding:14px 30px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;
+  cursor:pointer;transition:all 0.25s;display:flex;align-items:center;gap:8px;}
+.btn-forest:hover{background:var(--forest-lt);transform:translateY(-2px);box-shadow:0 8px 24px rgba(29,58,40,0.25);}
+.btn-sage{background:var(--sage-pale);color:var(--forest);border:1.5px solid rgba(90,138,92,0.3);
+  border-radius:8px;padding:13px 26px;font-family:'DM Sans',sans-serif;font-size:14px;
+  font-weight:600;cursor:pointer;transition:all 0.2s;}
+.btn-sage:hover{border-color:var(--sage);background:var(--sage);color:white;}
+.hero-social{display:flex;align-items:center;gap:8px;}
+.hsc-label{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--light);margin-right:4px;}
+.hsc-link{width:32px;height:32px;border-radius:50%;background:var(--forest-pale);border:1.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:13px;
+  text-decoration:none;color:var(--forest);transition:all 0.2s;}
+.hsc-link:hover{background:var(--forest);color:white;}
+
+/* HERO RIGHT — product mosaic */
+.hero-right{position:relative;z-index:1;padding:60px 60px 60px 20px;
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:center;}
+.hero-prod{border-radius:18px;overflow:hidden;position:relative;
+  box-shadow:var(--shadow-sm);cursor:pointer;transition:all 0.4s;background:white;}
+.hero-prod:hover{transform:translateY(-5px);box-shadow:var(--shadow);}
+.hero-prod img{width:100%;object-fit:cover;filter:brightness(0.93) saturate(1.05);transition:all 0.5s;}
+.hero-prod:hover img{transform:scale(1.05);filter:brightness(1) saturate(1.1);}
+.hero-prod.tall img{aspect-ratio:2/3;}
+.hero-prod:not(.tall) img{aspect-ratio:1/1;}
+.hp-label{position:absolute;bottom:0;left:0;right:0;padding:12px 14px;
+  background:linear-gradient(to top,rgba(29,58,40,0.88),transparent);}
+.hpl-name{font-family:'Instrument Serif',serif;font-size:13px;font-style:italic;color:rgba(232,244,234,0.9);}
+.hpl-price{font-family:'DM Sans',sans-serif;font-size:11.5px;font-weight:700;color:#a8d4aa;display:block;margin-top:2px;}
+.sold-out-badge{position:absolute;top:10px;right:10px;background:var(--terra);color:white;
+  border-radius:5px;padding:3px 9px;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+
+/* MARQUEE */
+.marquee{background:var(--forest);padding:13px 0;overflow:hidden;white-space:nowrap;position:relative;z-index:1;}
+.marquee-track{display:inline-flex;animation:mar 28s linear infinite;}
+.mi{display:inline-flex;align-items:center;gap:14px;padding:0 22px;
+  font-family:'DM Sans',sans-serif;font-size:11.5px;font-weight:600;letter-spacing:1.5px;
+  color:rgba(168,212,170,0.5);text-transform:uppercase;}
+.ms{color:var(--sage-lt);font-size:9px;}
+@keyframes mar{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* TRUST */
+.trust{background:var(--white-pure);border-bottom:1px solid var(--border);padding:0 60px;position:relative;z-index:1;}
+.trust-inner{display:grid;grid-template-columns:repeat(4,1fr);}
+.ti{padding:20px 16px;display:flex;align-items:center;gap:12px;border-right:1px solid var(--border);}
+.ti:last-child{border-right:none;}
+.ti-icon{font-size:22px;flex-shrink:0;}
+.ti-title{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;color:var(--forest);margin-bottom:2px;}
+.ti-desc{font-size:11px;color:var(--light);}
+
+/* COLLECTIONS */
+.collections{padding:80px 60px;background:var(--white);position:relative;z-index:1;}
+.sec-hd{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:44px;}
+.sec-eyebrow{font-family:'DM Sans',sans-serif;font-size:10.5px;font-weight:700;letter-spacing:3px;
+  text-transform:uppercase;color:var(--sage);margin-bottom:10px;
+  display:flex;align-items:center;gap:10px;}
+.sec-eyebrow::after{content:'';flex:0 0 22px;height:1.5px;background:var(--sage);}
+.sec-title{font-family:'Instrument Serif',serif;font-size:clamp(28px,3.5vw,46px);
+  font-weight:400;color:var(--forest);letter-spacing:-0.2px;}
+.sec-title em{font-style:italic;}
+.sec-link{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;color:var(--sage);
+  text-decoration:none;display:flex;align-items:center;gap:6px;transition:gap 0.2s;white-space:nowrap;}
+.sec-link:hover{gap:11px;}
+.colls-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.coll-card{border-radius:18px;overflow:hidden;cursor:pointer;
+  background:var(--white-pure);border:1.5px solid var(--border);transition:all 0.3s;position:relative;}
+.coll-card:hover{transform:translateY(-5px);box-shadow:var(--shadow);border-color:var(--sage);}
+.cc-img{aspect-ratio:4/3;overflow:hidden;}
+.cc-img img{width:100%;height:100%;object-fit:cover;filter:brightness(0.9) saturate(0.95);transition:all 0.5s;}
+.coll-card:hover .cc-img img{transform:scale(1.05);filter:brightness(1) saturate(1.05);}
+.cc-body{padding:18px 20px 22px;border-top:3px solid var(--sage);}
+.cc-icon{font-size:22px;margin-bottom:8px;display:block;}
+.cc-name{font-family:'Instrument Serif',serif;font-size:18px;color:var(--forest);margin-bottom:5px;}
+.cc-desc{font-size:12.5px;color:var(--mid);line-height:1.6;font-style:italic;}
+.cc-arr{color:var(--sage);font-size:16px;float:right;margin-top:-18px;transition:transform 0.2s;}
+.coll-card:hover .cc-arr{transform:translateX(4px);}
+
+/* PRODUCTS */
+.products{padding:80px 60px;background:var(--mint);position:relative;z-index:1;}
+.prods-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:44px;}
+.prod-card{background:var(--white-pure);border-radius:16px;overflow:hidden;cursor:pointer;
+  border:1.5px solid var(--border);transition:all 0.3s;position:relative;}
+.prod-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--sage);}
+.pc-img{aspect-ratio:1/1;overflow:hidden;background:var(--mint);position:relative;}
+.pc-img img{width:100%;height:100%;object-fit:cover;filter:brightness(0.92) saturate(0.95);transition:all 0.5s;}
+.prod-card:hover .pc-img img{transform:scale(1.05);filter:brightness(1) saturate(1.05);}
+.pc-oos{position:absolute;inset:0;background:rgba(248,250,246,0.7);backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;z-index:2;}
+.pc-oos-label{background:var(--terra);color:white;border-radius:8px;padding:8px 18px;
+  font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;}
+.pc-badge{position:absolute;top:10px;left:10px;border-radius:6px;
+  padding:3px 10px;font-size:9.5px;font-weight:700;z-index:2;}
+.pc-badge.moss{background:var(--sage);color:white;}
+.pc-badge.hydro{background:var(--forest);color:white;}
+.pc-badge.mason{background:var(--terra);color:white;}
+.pc-badge.tray{background:#7a9478;color:white;}
+.pc-wish{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;
+  background:rgba(248,250,246,0.9);border:1px solid var(--border);font-size:14px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all 0.2s;
+  opacity:0;z-index:3;}
+.prod-card:hover .pc-wish{opacity:1;}
+.pc-wish:hover{background:var(--forest);color:white;}
+.pc-body{padding:14px 16px 18px;}
+.pc-cat{font-size:9.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--light);margin-bottom:6px;}
+.pc-name{font-family:'Instrument Serif',serif;font-size:15px;font-weight:400;
+  color:var(--forest);line-height:1.4;margin-bottom:10px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.pc-price{font-family:'DM Sans',sans-serif;font-size:17px;font-weight:700;color:var(--sage);}
+.pc-price .from{font-size:10px;font-weight:600;color:var(--light);text-transform:uppercase;margin-right:3px;}
+.pc-atc{width:100%;margin-top:10px;background:var(--forest-pale);color:var(--forest);
+  border:1px solid rgba(29,58,40,0.15);border-radius:7px;padding:9px;
+  font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.pc-atc:hover{background:var(--forest);color:var(--white);}
+.pc-atc:disabled{opacity:0.45;cursor:not-allowed;}
+.pc-atc:disabled:hover{background:var(--forest-pale);color:var(--forest);}
+
+/* ABOUT */
+.about{padding:80px 60px;background:var(--white);position:relative;z-index:1;overflow:hidden;}
+.about::before{content:'';position:absolute;right:-80px;top:-80px;width:400px;height:400px;border-radius:50%;
+  background:radial-gradient(circle,rgba(90,138,92,0.08),transparent 70%);pointer-events:none;}
+.about-inner{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;}
+.about-left{}
+.ab-eyebrow{font-family:'DM Sans',sans-serif;font-size:10.5px;font-weight:700;letter-spacing:3px;
+  text-transform:uppercase;color:var(--sage);margin-bottom:14px;
+  display:flex;align-items:center;gap:10px;}
+.ab-eyebrow::after{content:'';flex:0 0 20px;height:1.5px;background:var(--sage);}
+.ab-title{font-family:'Instrument Serif',serif;font-size:clamp(30px,3.8vw,52px);
+  font-weight:400;color:var(--forest);line-height:1.1;margin-bottom:20px;letter-spacing:-0.2px;}
+.ab-title em{font-style:italic;color:var(--sage-lt);}
+.ab-text{font-size:15px;font-weight:300;line-height:2;color:var(--mid);margin-bottom:20px;max-width:460px;}
+.ab-pillars{display:flex;flex-direction:column;gap:12px;margin-bottom:32px;}
+.ab-pillar{display:flex;align-items:center;gap:12px;padding:12px 16px;
+  background:var(--mint);border:1.5px solid var(--border);border-radius:10px;transition:all 0.2s;}
+.ab-pillar:hover{border-color:var(--sage);background:var(--sage-pale);}
+.abp-icon{font-size:20px;flex-shrink:0;}
+.abp-text{font-size:13.5px;font-weight:600;color:var(--forest);}
+.about-right{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.ab-img{border-radius:14px;overflow:hidden;}
+.ab-img img{width:100%;aspect-ratio:2/3;object-fit:cover;filter:brightness(0.9) saturate(0.95);transition:all 0.4s;}
+.ab-img:hover img{filter:brightness(1) saturate(1);}
+.ab-img.offset{margin-top:40px;}
+
+/* REVIEWS */
+.reviews{padding:80px 60px;background:var(--forest);position:relative;z-index:1;overflow:hidden;}
+.reviews::before{content:'★';position:absolute;right:-20px;top:-20px;font-size:300px;
+  color:rgba(168,212,170,0.04);pointer-events:none;line-height:1;}
+.rev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:44px;}
+.rev-card{background:rgba(255,255,255,0.06);border:1px solid rgba(168,212,170,0.15);
+  border-radius:14px;padding:22px 24px;transition:all 0.3s;}
+.rev-card:hover{border-color:rgba(168,212,170,0.35);background:rgba(255,255,255,0.09);}
+.rev-stars{font-size:14px;margin-bottom:12px;letter-spacing:2px;}
+.rev-text{font-family:'Instrument Serif',serif;font-size:15px;font-style:italic;
+  color:rgba(232,244,234,0.85);line-height:1.8;margin-bottom:16px;}
+.rev-foot{display:flex;align-items:center;justify-content:space-between;}
+.rev-name{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:#a8d4aa;}
+.rev-prod{font-size:10px;font-weight:500;color:rgba(168,212,170,0.5);letter-spacing:1px;text-transform:uppercase;}
+
+/* NEWSLETTER */
+.newsletter{padding:80px 60px;background:var(--mint);position:relative;z-index:1;}
+.nl-inner{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;}
+.nl-left{}
+.nl-eyebrow{font-family:'DM Sans',sans-serif;font-size:10.5px;font-weight:700;letter-spacing:3px;
+  text-transform:uppercase;color:var(--sage);margin-bottom:14px;
+  display:flex;align-items:center;gap:10px;}
+.nl-eyebrow::after{content:'';flex:0 0 20px;height:1.5px;background:var(--sage);}
+.nl-title{font-family:'Instrument Serif',serif;font-size:clamp(30px,4vw,54px);
+  font-weight:400;color:var(--forest);line-height:1.1;letter-spacing:-0.2px;}
+.nl-title em{font-style:italic;color:var(--sage-lt);}
+.nl-right{}
+.nl-sub{font-size:15px;font-weight:300;color:var(--mid);line-height:1.85;margin-bottom:28px;max-width:440px;}
+.nl-form{display:flex;gap:0;margin-bottom:12px;}
+.nl-input{flex:1;background:var(--white-pure);border:1.5px solid var(--border-md);border-right:none;
+  border-radius:8px 0 0 8px;padding:14px 18px;font-family:'DM Sans',sans-serif;font-size:14px;
+  color:var(--text);outline:none;transition:border-color 0.2s;}
+.nl-input:focus{border-color:var(--sage);}
+.nl-input::placeholder{color:var(--light);}
+.nl-btn{background:var(--forest);color:var(--white);border:none;border-radius:0 8px 8px 0;
+  padding:14px 22px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;
+  cursor:pointer;white-space:nowrap;transition:background 0.2s;}
+.nl-btn:hover{background:var(--forest-lt);}
+.nl-social{display:flex;align-items:center;gap:10px;margin-top:16px;}
+.nl-soc-label{font-size:11.5px;font-weight:600;color:var(--light);margin-right:4px;}
+.nl-soc-link{width:32px;height:32px;border-radius:50%;background:var(--forest-pale);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:13px;
+  text-decoration:none;color:var(--forest);transition:all 0.2s;}
+.nl-soc-link:hover{background:var(--forest);color:white;}
+
+/* FOOTER */
+footer{background:var(--charcoal);padding:64px 60px 28px;position:relative;z-index:1;}
+.ft-top{display:grid;grid-template-columns:2fr 1fr 1fr;gap:52px;margin-bottom:52px;}
+.ft-logo{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.ft-logo-text{font-family:'Instrument Serif',serif;font-size:22px;color:var(--white);font-weight:400;}
+.ft-tagline{font-family:'DM Sans',sans-serif;font-size:9.5px;font-weight:600;letter-spacing:2.5px;
+  text-transform:uppercase;color:rgba(168,212,170,0.6);margin-bottom:14px;display:block;}
+.ft-desc{font-size:12.5px;font-weight:300;color:rgba(248,250,246,0.4);line-height:1.85;max-width:240px;margin-bottom:20px;}
+.ft-country{display:flex;align-items:center;gap:8px;background:rgba(90,138,92,0.1);
+  border:1px solid rgba(90,138,92,0.2);border-radius:6px;padding:8px 12px;
+  font-size:12px;font-weight:600;color:rgba(168,212,170,0.7);width:fit-content;}
+.ft-hd{font-family:'DM Sans',sans-serif;font-size:9.5px;font-weight:700;letter-spacing:3px;
+  text-transform:uppercase;color:rgba(248,250,246,0.25);margin-bottom:18px;}
+.ft-links{list-style:none;display:flex;flex-direction:column;gap:11px;}
+.ft-links a{font-size:13px;color:rgba(248,250,246,0.5);text-decoration:none;font-weight:400;transition:color 0.2s;}
+.ft-links a:hover{color:rgba(168,212,170,0.8);}
+.ft-bot{border-top:1px solid rgba(248,250,246,0.07);padding-top:24px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.ft-copy{font-size:11px;color:rgba(248,250,246,0.3);}
+
+/* MOBILE MENU */
+.mobile-menu{display:none;position:fixed;inset:0;background:var(--white);z-index:200;
+  flex-direction:column;padding:28px;overflow-y:auto;}
+.mobile-menu.open{display:flex;}
+.mm-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:52px;}
+.mm-logo{font-family:'Instrument Serif',serif;font-size:22px;color:var(--forest);}
+.mm-close{width:36px;height:36px;border-radius:8px;background:var(--forest-pale);
+  border:1.5px solid var(--border-md);color:var(--forest);font-size:15px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700;}
+.mm-links{display:flex;flex-direction:column;flex:1;}
+.mm-links a{font-family:'Instrument Serif',serif;font-size:32px;font-style:italic;
+  color:var(--forest);text-decoration:none;padding:14px 0;
+  border-bottom:1px solid var(--border);transition:color 0.15s;}
+.mm-links a:hover{color:var(--sage);}
+.mm-links a:last-child{border-bottom:none;}
+.mm-btns{margin-top:28px;display:flex;flex-direction:column;gap:10px;}
+.mm-shop{background:var(--forest);color:var(--white);border:none;border-radius:8px;padding:15px;
+  font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;}
+.mm-contact{background:var(--sage-pale);color:var(--sage);border:1.5px solid rgba(90,138,92,0.25);
+  border-radius:8px;padding:13px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity 0.9s ease,transform 0.9s ease;}
+.reveal.in{opacity:1;transform:translateY(0);}
+.reveal.d1{transition-delay:.1s}.reveal.d2{transition-delay:.2s}
+.reveal.d3{transition-delay:.3s}.reveal.d4{transition-delay:.4s}
+.reveal.d5{transition-delay:.5s}.reveal.d6{transition-delay:.6s}
+
+/* TABLET */
+@media(max-width:1024px){
+  nav{padding:0 24px;}.nav-links{display:none;}.hamburger{display:flex;}.nav-social{display:none;}
+  .hero{grid-template-columns:1fr;}.hero-left{padding:60px 28px;}
+  .hero-right{padding:20px 28px 48px;grid-template-columns:1fr 1fr 1fr;}
+  .trust{padding:0 28px;}.trust-inner{grid-template-columns:1fr 1fr;}
+  .ti:nth-child(2){border-right:none;}.ti:nth-child(3){border-right:1px solid var(--border);}
+  .collections{padding:64px 28px;}.colls-grid{grid-template-columns:1fr 1fr;}
+  .sec-hd{flex-direction:column;align-items:flex-start;gap:14px;}
+  .products{padding:64px 28px;}.prods-grid{grid-template-columns:1fr 1fr;}
+  .about{padding:64px 28px;}.about-inner{grid-template-columns:1fr;gap:44px;}
+  .reviews{padding:64px 28px;}.rev-grid{grid-template-columns:1fr 1fr;}
+  .newsletter{padding:64px 28px;}.nl-inner{grid-template-columns:1fr;gap:36px;}
+  footer{padding:52px 28px 24px;}.ft-top{grid-template-columns:1fr 1fr;gap:36px;}
+}
+@media(max-width:768px){
+  nav{padding:0 20px;height:62px;}
+  .hero-left{padding:44px 20px;}.hero-h1{font-size:clamp(36px,9vw,56px);}
+  .hero-btns{flex-direction:column;}.btn-forest,.btn-sage{width:100%;justify-content:center;}
+  .hero-right{padding:0 20px 44px;grid-template-columns:1fr 1fr;gap:8px;}
+  .trust{padding:0 20px;}.trust-inner{grid-template-columns:1fr 1fr;}
+  .ti{border-right:none;border-bottom:1px solid var(--border);}
+  .ti:nth-child(odd){border-right:1px solid var(--border);}
+  .ti:last-child{border-bottom:none;}
+  .collections{padding:52px 20px;}.colls-grid{grid-template-columns:1fr 1fr;gap:10px;}
+  .products{padding:52px 20px;}.prods-grid{grid-template-columns:1fr 1fr;gap:10px;}
+  .about{padding:52px 20px;}.about-right{gap:6px;}.ab-img.offset{margin-top:0;}
+  .reviews{padding:52px 20px;}.rev-grid{grid-template-columns:1fr;}
+  .newsletter{padding:52px 20px;}.nl-form{flex-direction:column;}
+  .nl-input{border-right:1.5px solid var(--border-md);border-radius:8px 8px 0 0;border-bottom:none;}
+  .nl-btn{border-radius:0 0 8px 8px;width:100%;}
+  footer{padding:48px 20px 22px;}.ft-top{grid-template-columns:1fr 1fr;gap:24px;}
+  .ft-bot{flex-direction:column;align-items:flex-start;}
+}
+@media(max-width:480px){
+  .hero-h1{font-size:32px;}.prods-grid{grid-template-columns:1fr 1fr;gap:8px;}
+  .ft-top{grid-template-columns:1fr;}.colls-grid{grid-template-columns:1fr;}
+  .rev-grid{grid-template-columns:1fr;}.trust-inner{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- Announce -->
+<div class="announce">
+  <div class="announce-inner">
+    <span class="ai-text">🌿 <strong>3D-printed</strong> in the UK — sustainable by design</span>
+    <span class="ai-sep">·</span>
+    <span class="ai-text">Ships to 40+ countries worldwide</span>
+    <span class="ai-sep">·</span>
+    <a href="#" class="ai-link">Shop Now →</a>
+  </div>
+</div>
+
+<!-- Nav -->
+<nav>
+  <div class="nav-logo-wrap">
+    <svg class="nav-leaf" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M14 2C14 2 4 8 4 17C4 22.5 8.5 26 14 26C19.5 26 24 22.5 24 17C24 8 14 2 14 2Z" fill="#1d3a28" opacity="0.15"/>
+      <path d="M14 2C14 2 4 8 4 17C4 22.5 8.5 26 14 26C19.5 26 24 22.5 24 17C24 8 14 2 14 2Z" stroke="#1d3a28" stroke-width="1.5" fill="none"/>
+      <path d="M14 6C14 6 14 16 14 24" stroke="#5a8a5c" stroke-width="1" stroke-linecap="round"/>
+      <path d="M14 14C14 14 9 12 7 16" stroke="#5a8a5c" stroke-width="0.8" stroke-linecap="round"/>
+      <path d="M14 18C14 18 18 15 21 17" stroke="#5a8a5c" stroke-width="0.8" stroke-linecap="round"/>
+    </svg>
+    <div class="nav-logo-text">
+      <div class="nav-logo-main">PureLayer</div>
+      <div class="nav-logo-sub">3D Printed Plant Systems</div>
+    </div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#">Home</a></li>
+    <li><a href="#">Shop</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="nav-social">
+      <a href="https://instagram.com/thepurelayer" target="_blank" title="Instagram">📷</a>
+      <a href="https://tiktok.com" target="_blank" title="TikTok">🎵</a>
+    </div>
+    <button class="nav-cta">Shop Now</button>
+    <button class="hamburger" onclick="openMenu()"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mm">
+  <div class="mm-top">
+    <div class="mm-logo">PureLayer</div>
+    <button class="mm-close" onclick="closeMenu()">✕</button>
+  </div>
+  <nav class="mm-links">
+    <a href="#" onclick="closeMenu()">Home</a>
+    <a href="#" onclick="closeMenu()">Shop</a>
+    <a href="#" onclick="closeMenu()">Contact</a>
+  </nav>
+  <div class="mm-btns">
+    <button class="mm-shop" onclick="closeMenu()">Shop All Products →</button>
+    <button class="mm-contact" onclick="closeMenu()">Contact Us</button>
+  </div>
+</div>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-dots"></div>
+  <div class="hero-left">
+    <div class="hero-eyebrow"><span class="he-line"></span><span class="he-text">3D Printed in UK</span></div>
+    <h1 class="hero-h1">
+      <span class="block">Grow food</span>
+      <span class="block"><em>anywhere.</em></span>
+    </h1>
+    <p class="hero-sub">Modular vertical hydroponic towers and plant supports — 3D printed for kitchens, apartments and small spaces. Sustainable. Functional. Beautiful.</p>
+    <div class="hero-specs">
+      <div class="hs-pill"><span>🌿</span> Modular Design</div>
+      <div class="hs-pill"><span>♻️</span> Sustainable Materials</div>
+      <div class="hs-pill"><span>🖨️</span> 3D Printed</div>
+      <div class="hs-pill"><span>🏠</span> Indoor / Balcony</div>
+    </div>
+    <div class="hero-btns">
+      <button class="btn-forest">🌱 Explore the Hydro Tower →</button>
+      <button class="btn-sage">Shop Moss Poles</button>
+    </div>
+    <div class="hero-social">
+      <span class="hsc-label">Follow</span>
+      <a href="https://instagram.com/thepurelayer" class="hsc-link" target="_blank">📷</a>
+      <a href="https://tiktok.com" class="hsc-link" target="_blank">🎵</a>
+      <a href="https://pinterest.com" class="hsc-link" target="_blank">📌</a>
+      <a href="#" class="hsc-link" target="_blank">📘</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-prod tall reveal d1">
+      <img src="https://wsrv.nl/?url=thepurelayer.com/cdn/shop/files/IMG_1702.jpg&w=600&output=jpg" alt="Hydro Tower">
+      <div class="hp-label">
+        <div class="hpl-name">Hydro Tower</div>
+        <span class="hpl-price">from £19.00</span>
+      </div>
+      <div class="sold-out-badge">Sold Out</div>
+    </div>
+    <div class="hero-prod reveal d2">
+      <img src="https://wsrv.nl/?url=thepurelayer.com/cdn/shop/files/fc57b884-il_fullxfull.7373103337_59bh.jpg&w=400&output=jpg" alt="Moss Pole">
+      <div class="hp-label">
+        <div class="hpl-name">Honeycomb Moss Pole</div>
+        <span class="hpl-price">from £9.00</span>
+      </div>
+    </div>
+    <div class="hero-prod reveal d3">
+      <img src="https://wsrv.nl/?url=thepurelayer.com/cdn/shop/files/f2919e14-il_fullxfull.7318341334_89ij.jpg&w=400&output=jpg" alt="Humidity Tray">
+      <div class="hp-label">
+        <div class="hpl-name">Gyroid Humidity Tray</div>
+        <span class="hpl-price">from £9.50</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Marquee -->
+<div class="marquee">
+  <div class="marquee-track" id="mq">
+    <span class="mi"><span class="ms">●</span>Hydroponic Systems</span>
+    <span class="mi"><span class="ms">●</span>Moss Poles</span>
+    <span class="mi"><span class="ms">●</span>Humidity Trays</span>
+    <span class="mi"><span class="ms">●</span>Mason Jar Sprouting</span>
+    <span class="mi"><span class="ms">●</span>3D Printed in UK</span>
+    <span class="mi"><span class="ms">●</span>Sustainable Materials</span>
+    <span class="mi"><span class="ms">●</span>Ships Worldwide</span>
+    <span class="mi"><span class="ms">●</span>Modular & Scalable</span>
+    <span class="mi"><span class="ms">●</span>Hydroponic Systems</span>
+    <span class="mi"><span class="ms">●</span>Moss Poles</span>
+    <span class="mi"><span class="ms">●</span>Humidity Trays</span>
+    <span class="mi"><span class="ms">●</span>Mason Jar Sprouting</span>
+    <span class="mi"><span class="ms">●</span>3D Printed in UK</span>
+    <span class="mi"><span class="ms">●</span>Sustainable Materials</span>
+    <span class="mi"><span class="ms">●</span>Ships Worldwide</span>
+    <span class="mi"><span class="ms">●</span>Modular & Scalable</span>
+  </div>
+</div>
+
+<!-- Trust -->
+<div class="trust">
+  <div class="trust-inner">
+    <div class="ti"><span class="ti-icon">🖨️</span><div><div class="ti-title">3D Printed in the UK</div><div class="ti-desc">Thoughtfully designed & refined</div></div></div>
+    <div class="ti"><span class="ti-icon">♻️</span><div><div class="ti-title">Sustainable Materials</div><div class="ti-desc">Eco-friendly & built to last</div></div></div>
+    <div class="ti"><span class="ti-icon">📦</span><div><div class="ti-title">Ships to 40+ Countries</div><div class="ti-desc">Well packaged, quick delivery</div></div></div>
+    <div class="ti"><span class="ti-icon">🔧</span><div><div class="ti-title">Modular & Scalable</div><div class="ti-desc">Expand as your plants grow</div></div></div>
+  </div>
+</div>
+
+<!-- Collections -->
+<section class="collections">
+  <div class="sec-hd reveal">
+    <div>
+      <div class="sec-eyebrow">Browse</div>
+      <h2 class="sec-title">Shop by <em>Collection</em></h2>
+    </div>
+    <a href="#" class="sec-link">View all →</a>
+  </div>
+  <div class="colls-grid">
+    <div class="coll-card reveal d1">
+      <div class="cc-img"><img src="https://wsrv.nl/?url=thepurelayer.com/cdn/shop/collections/IMG_7523_3.jpg&w=600&output=jpg" alt="Moss Poles"></div>
+      <div class="cc-body">
+        <span class="cc-icon">🌿</span>
+        <div class="cc-name">Moss Poles</div>
+        <div class="cc-desc">Modular support for monstera, pothos, philodendron & climbing plants</div>
+        <span class="cc-arr">→</span>
+      </div>
+    </div>
+    <div class="coll-card reveal d2">
+      <div class="cc-img"><img src="https://wsrv.nl/?url=thepurelayer.com/cdn/shop/collections/IMG_0459_2.jpg&w=600&output=jpg" alt="Mason Jar Sprouting"></div>
+      <div class="cc-body">
+        <span class="cc-icon">🫙</span>
+        <div class="cc-name">Mason Jar Sprouting</div>
+        <div class="cc-desc">Turn everyday containers into a flexible modular growing setup</div>
+        <span class="cc-arr">→</span>
+      </div>
+    </div>
+    <div class="coll-card reveal d3">
+      <div class="cc-img"><img src="https://wsrv.nl/?url=thepurelayer.com/cdn/shop/collections/IMG_8122_2.jpg&w=600&output=jpg" alt="Featured Products"></div>
+      <div class="cc-body">
+        <span class="cc-icon">⭐</span>
+        <div class="cc-name">Featured Products</div>
+        <div class="cc-desc">Our handpicked selection of innovative 3D printed plant care products</div>
+        <span class="cc-arr">→</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Products -->
+<section class="products">
+  <div class="sec-hd reveal">
+    <div>
+      <div class="sec-eyebrow">The Range</div>
+      <h2 class="sec-title">All <em>Products</em></h2>
+    </div>
+    <a href="#" class="sec-link">Shop all 7 →</a>
+  </div>
+  <div class="prods-grid">
+
+    <div class="prod-card reveal d1">
+      <div class="pc-img">
+        <img src="https://wsrv.nl/?url=thepurelayer.com/cdn/shop/files/fc57b884-il_fullxfull.7373103337_59bh.jpg&w=600&output=jpg" alt="Honeycomb Moss Pole">
+        <div class="pc-badge moss">Moss Poles</div>
+        <button class="pc-wish">♡</button>
+      </div>
+      <div class="pc-body">
+        <div class="pc-cat">Plant Support</div>
+        <div class="pc-name">Honeycomb Moss Pole – Modular Plant Support</div>
+        <div class="pc-price"><span class="from">From</span>£9.00</div>
+        <button class="pc-atc">Add to Cart</button>
+      </div>
+    </div>
+
+    <div class="prod-card reveal d2">
+      <div class="pc-img">
+        <img src="https://wsrv.nl/?url=thepurelayer.com/cdn/shop/files/f2919e14-il_fullxfull.7318341334_89ij.jpg&w=600&output=jpg" alt="Gyroid Humidity Tray">
+        <div class="pc-badge tray">Humidity</div>
+        <button class="pc-wish">♡</button>
+      </div>
+      <div class="pc-body">
+        <div class="pc-cat">Plant Trays</div>
+        <div class="pc-name">Humidity Tray – Gyroid Plant Drip & Water Catch</div>
+        <div class="pc-price"><span class="from">From</span>£9.50</div>
+        <button class="pc-atc">Add to Cart</button>
+      </div>
+    </div>
+
+    <div class="prod-card reveal d3">
+      <div class="pc-img">
+        <img src="https://wsrv.nl/?url=thepurelayer.com/cdn/shop/files/9f4071b7-il_fullxfull.7366291875_lk6o.jpg&w=600&output=jpg" alt="Star Humidity Tray">
+        <div class="pc-badge tray">Humidity</div>
+        <button class="pc-wish">♡</button>
+      </div>
+      <div class="pc-body">
+        <div class="pc-cat">Plant Trays</div>
+        <div class="pc-name">Humidity Tray – Star Plant Drip & Water Catch</div>
+        <div class="pc-price"><span class="from">From</span>£9.50</div>
+        <button class="pc-atc">Add to Cart</button>
+      </div>
+    </div>
+
+    <div class="prod-card reveal d4">
+      <div class="pc-img">
+        <img src="https://wsrv.nl/?url=thepurelayer.com/cdn/shop/files/dc605ede-il_fullxfull.7583019529_oho1.jpg&w=600&output=jpg" alt="Hydro Tower">
+        <div class="pc-badge hydro">Hydroponics</div>
+        <button class="pc-wish">♡</button>
+        <div class="pc-oos"><div class="pc-oos-label">Sold Out</div></div>
+      </div>
+      <div class="pc-body">
+        <div class="pc-cat">Hydroponic Systems</div>
+        <div class="pc-name">Hydro Tower – Modular Vertical Hydroponic Grow System</div>
+        <div class="pc-price"><span class="from">From</span>£19.00</div>
+        <button class="pc-atc" disabled>Sold Out</button>
+      </div>
+    </div>
+
+    <div class="prod-card reveal d5">
+      <div class="pc-img">
+        <img src="https://wsrv.nl/?url=thepurelayer.com/cdn/shop/files/80827f2b-il_fullxfull.7325154848_g7bf.jpg&w=600&output=jpg" alt="Plant Climbing Supports">
+        <div class="pc-badge moss">Plant Support</div>
+        <button class="pc-wish">♡</button>
+      </div>
+      <div class="pc-body">
+        <div class="pc-cat">Plant Supports</div>
+        <div class="pc-name">Plant Climbing Support – Modular Pole System</div>
+        <div class="pc-price"><span class="from">From</span>£9.00</div>
+        <button class="pc-atc">Add to Cart</button>
+      </div>
+    </div>
+
+    <div class="prod-card reveal d6">
+      <div class="pc-img">
+        <img src="https://wsrv.nl/?url=thepurelayer.com/cdn/shop/collections/IMG_0459_2.jpg&w=600&output=jpg" alt="Mason Jar System">
+        <div class="pc-badge mason">Sprouting</div>
+        <button class="pc-wish">♡</button>
+      </div>
+      <div class="pc-body">
+        <div class="pc-cat">Mason Jar Systems</div>
+        <div class="pc-name">Mason Jar Sprouting & Propagation System</div>
+        <div class="pc-price"><span class="from">From</span>£9.00</div>
+        <button class="pc-atc">Add to Cart</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- About -->
+<section class="about">
+  <div class="about-inner">
+    <div class="about-left reveal">
+      <div class="ab-eyebrow">About PureLayer</div>
+      <h2 class="ab-title">Designed at the<br>intersection of<br><em>nature & technology.</em></h2>
+      <p class="ab-text">PureLayer was founded at the intersection of biotechnology and a long-standing appreciation for plants. Every product is thoughtfully designed, tested, and refined with sustainability, function, and aesthetics in mind.</p>
+      <p class="ab-text" style="margin-bottom:28px;">From compact indoor systems suited to small apartments to modular setups that scale in gardens — each piece is designed to adapt, intuitive to use, and built to last.</p>
+      <div class="ab-pillars">
+        <div class="ab-pillar"><span class="abp-icon">🌱</span><span class="abp-text">Sustainable 3D-printed growing systems</span></div>
+        <div class="ab-pillar"><span class="abp-icon">🏠</span><span class="abp-text">Designed for apartments & small spaces</span></div>
+        <div class="ab-pillar"><span class="abp-icon">🔬</span><span class="abp-text">Founded in biotechnology research</span></div>
+        <div class="ab-pillar"><span class="abp-icon">♾️</span><span class="abp-text">Modular — grow and expand over time</span></div>
+      </div>
+    </div>
+    <div class="about-right reveal d2">
+      <div class="ab-img">
+        <img src="https://wsrv.nl/?url=thepurelayer.com/cdn/shop/files/ee4b0fc5-il_fullxfull.7359545473_8x77_824a5549-15e0-4fb0-adbf-d71d2d196032.jpg&w=500&output=jpg" alt="PureLayer About">
+      </div>
+      <div class="ab-img offset">
+        <img src="https://wsrv.nl/?url=thepurelayer.com/cdn/shop/collections/IMG_8122_2.jpg&w=500&output=jpg" alt="PureLayer Products">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Reviews -->
+<section class="reviews">
+  <div class="sec-hd reveal" style="--sage:#a8d4aa;">
+    <div>
+      <div style="font-size:10.5px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#a8d4aa;margin-bottom:10px;display:flex;align-items:center;gap:10px;">Customer Reviews <span style="display:inline-block;width:20px;height:1.5px;background:#a8d4aa;vertical-align:middle;"></span></div>
+      <h2 style="font-family:'Instrument Serif',serif;font-size:clamp(26px,3.2vw,42px);font-weight:400;color:var(--white);">What our <em style="font-style:italic;color:#7aaa7c;">customers</em> say</h2>
+    </div>
+    <a href="#" style="font-size:13px;font-weight:700;color:#a8d4aa;text-decoration:none;white-space:nowrap;">All reviews →</a>
+  </div>
+  <div class="rev-grid">
+    <div class="rev-card reveal d1">
+      <div class="rev-stars">⭐⭐⭐⭐⭐</div>
+      <div class="rev-text">"Amazing product, arrived super quick and looks stunning. The contrast of the white pole against the bluey-green leaves is beautiful."</div>
+      <div class="rev-foot"><span class="rev-name">James</span><span class="rev-prod">Moss Pole</span></div>
+    </div>
+    <div class="rev-card reveal d2">
+      <div class="rev-stars">⭐⭐⭐⭐⭐</div>
+      <div class="rev-text">"I'm amazed by my new moss pole — I especially love that you can purchase additional pieces to make them taller as the plants grow."</div>
+      <div class="rev-foot"><span class="rev-name">Rebecca Williams</span><span class="rev-prod">Moss Pole</span></div>
+    </div>
+    <div class="rev-card reveal d3">
+      <div class="rev-stars">⭐⭐⭐⭐⭐</div>
+      <div class="rev-text">"My second time ordering these moss poles and very happy. My plants absolutely love them and their roots are already growing all over them."</div>
+      <div class="rev-foot"><span class="rev-name">Georgia</span><span class="rev-prod">Moss Pole</span></div>
+    </div>
+    <div class="rev-card reveal d4">
+      <div class="rev-stars">⭐⭐⭐⭐⭐</div>
+      <div class="rev-text">"Exactly as shown. Ideal because all the chambers connect, so you only have to pour water into one corner to fill the entire dish."</div>
+      <div class="rev-foot"><span class="rev-name">Stephanie</span><span class="rev-prod">Humidity / Drip Tray</span></div>
+    </div>
+    <div class="rev-card reveal d5">
+      <div class="rev-stars">⭐⭐⭐⭐⭐</div>
+      <div class="rev-text">"Really pleased with this tray. It fitted perfectly and looks lovely. Great quality and eco-friendly. Will definitely be ordering more."</div>
+      <div class="rev-foot"><span class="rev-name">Mehul</span><span class="rev-prod">Plant Drip Tray</span></div>
+    </div>
+    <div class="rev-card reveal d6">
+      <div class="rev-stars">⭐⭐⭐⭐⭐</div>
+      <div class="rev-text">"I bought one as a gift and loved it so much that I got one for myself. The quality is excellent and delivery was quick."</div>
+      <div class="rev-foot"><span class="rev-name">Winifred</span><span class="rev-prod">Plant Pot</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Newsletter -->
+<section class="newsletter">
+  <div class="nl-inner">
+    <div class="nl-left reveal">
+      <div class="nl-eyebrow">Stay in the loop</div>
+      <h2 class="nl-title">Sign up for<br><em>updates.</em></h2>
+    </div>
+    <div class="nl-right reveal d2">
+      <p class="nl-sub">New products, growing guides and early access to restocks — including the Hydro Tower when it's back. For plant people, by plant people.</p>
+      <div class="nl-form">
+        <input type="email" class="nl-input" placeholder="your@email.com">
+        <button class="nl-btn">Subscribe 🌿</button>
+      </div>
+      <div class="nl-social">
+        <span class="nl-soc-label">Follow us</span>
+        <a href="https://instagram.com/thepurelayer" class="nl-soc-link" target="_blank">📷</a>
+        <a href="#" class="nl-soc-link" target="_blank">🎵</a>
+        <a href="#" class="nl-soc-link" target="_blank">📌</a>
+        <a href="#" class="nl-soc-link" target="_blank">📘</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="ft-top">
+    <div>
+      <div class="ft-logo">
+        <svg width="22" height="22" viewBox="0 0 28 28" fill="none"><path d="M14 2C14 2 4 8 4 17C4 22.5 8.5 26 14 26C19.5 26 24 22.5 24 17C24 8 14 2 14 2Z" fill="rgba(168,212,170,0.2)" stroke="rgba(168,212,170,0.6)" stroke-width="1.5"/><path d="M14 6C14 6 14 16 14 24" stroke="rgba(168,212,170,0.5)" stroke-width="1" stroke-linecap="round"/></svg>
+        <span class="ft-logo-text">PureLayer</span>
+      </div>
+      <span class="ft-tagline">3D Printed Plant Systems · UK</span>
+      <p class="ft-desc">Sustainable 3D-printed growing systems designed to make plants part of everyday life. Founded at the intersection of biotechnology and plants.</p>
+      <div class="ft-country">🇬🇧 United Kingdom · Ships 40+ Countries</div>
+    </div>
+    <div>
+      <div class="ft-hd">Shop</div>
+      <ul class="ft-links">
+        <li><a href="#">All Products</a></li>
+        <li><a href="#">Moss Poles</a></li>
+        <li><a href="#">Humidity Trays</a></li>
+        <li><a href="#">Hydro Tower</a></li>
+        <li><a href="#">Mason Jar Systems</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="ft-hd">Info</div>
+      <ul class="ft-links">
+        <li><a href="#">Contact</a></li>
+        <li><a href="#">Shipping Policy</a></li>
+        <li><a href="#">Refund Policy</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Service</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="ft-bot">
+    <div class="ft-copy">© 2026 PureLayer. All rights reserved. Powered by Shopify.</div>
+    <div class="ft-copy">🌱 Sustainable · 3D Printed · Made in UK</div>
+  </div>
+</footer>
+
+<script>
+const obs=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('in');}),{threshold:0.07});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+const mq=document.getElementById('mq');mq.innerHTML+=mq.innerHTML;
+document.querySelectorAll('.pc-wish').forEach(b=>{
+  b.addEventListener('click',e=>{e.stopPropagation();
+    b.textContent=b.textContent==='♡'?'♥':'♡';
+    b.style.background=b.textContent==='♥'?'var(--forest)':'';
+    b.style.color=b.textContent==='♥'?'white':'';});
+});
+document.querySelectorAll('.pc-atc:not(:disabled)').forEach(b=>{
+  b.addEventListener('click',()=>{const o=b.textContent;
+    b.textContent='✓ Added!';b.style.background='var(--sage)';b.style.color='white';b.style.borderColor='var(--sage)';
+    setTimeout(()=>{b.textContent=o;b.style.background='';b.style.color='';b.style.borderColor='';},1800);});
+});
+function openMenu(){document.getElementById('mm').classList.add('open');document.body.style.overflow='hidden';}
+function closeMenu(){document.getElementById('mm').classList.remove('open');document.body.style.overflow='';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
+</script>
+</body>
+</html>
